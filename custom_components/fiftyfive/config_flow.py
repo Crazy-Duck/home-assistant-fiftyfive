@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import uuid4
 
 import voluptuous as vol
 from curl_cffi.requests import AsyncSession
@@ -13,7 +14,7 @@ from slugify import slugify
 
 from fiftyfive import Api
 
-from .const import CURRENT_VERSION, DOMAIN, LOGGER
+from .const import CONF_PLUGZ_APPLICATION_ID, CURRENT_VERSION, DOMAIN, LOGGER
 
 
 class FiftyfiveFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
@@ -41,7 +42,10 @@ class FiftyfiveFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
                     title=user_input[CONF_USERNAME],
-                    data=user_input,
+                    data={
+                        **user_input,
+                        CONF_PLUGZ_APPLICATION_ID: str(uuid4()),
+                    },
                 )
 
         return self.async_show_form(

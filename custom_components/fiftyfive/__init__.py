@@ -8,6 +8,7 @@ https://github.com/Crazy-Duck/home-assistant-fiftyfive
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from uuid import uuid4
 
 from curl_cffi.requests import AsyncSession
 from homeassistant.const import CONF_COUNTRY, CONF_PASSWORD, CONF_USERNAME, Platform
@@ -18,6 +19,7 @@ from homeassistant.loader import async_get_loaded_integration
 from .api import FiftyfiveApiClient
 from .const import (
     CONF_CUST_TYPE,
+    CONF_PLUGZ_APPLICATION_ID,
     CURRENT_VERSION,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
@@ -53,6 +55,7 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         new_data = {**config_entry.data}
         new_data.pop(CONF_CUST_TYPE, None)
         new_data.pop(CONF_COUNTRY, None)
+        new_data.setdefault(CONF_PLUGZ_APPLICATION_ID, str(uuid4()))
 
         hass.config_entries.async_update_entry(
             config_entry, data=new_data, version=CURRENT_VERSION
@@ -102,6 +105,7 @@ async def async_setup_entry(
             session=AsyncSession(),
             username=entry.data[CONF_USERNAME],
             password=entry.data[CONF_PASSWORD],
+            plugz_application_id=entry.data[CONF_PLUGZ_APPLICATION_ID],
         ),
         integration=async_get_loaded_integration(hass, entry.domain),
         coordinator=coordinator,

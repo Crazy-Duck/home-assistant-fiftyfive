@@ -51,12 +51,14 @@ class FiftyfiveApiClient:
         username: str,
         password: str,
         session: AsyncSession,
+        plugz_application_id: str,
     ) -> None:
         """Initialize API Client."""
         self._api = Api(
             session=session,
             email=username,
             password=password,
+            plugz_application_id=plugz_application_id,
         )
 
     async def async_register_application(self) -> bool:

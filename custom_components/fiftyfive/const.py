@@ -12,5 +12,6 @@ CHARGING_UPDATE_INTERVAL = timedelta(seconds=5)
 FAST_POLL_TIME = 30
 
 CONF_CUST_TYPE = "customer_type"
+CONF_PLUGZ_APPLICATION_ID = "plugz_application_id"
 
-CURRENT_VERSION = 3
+CURRENT_VERSION = 4
