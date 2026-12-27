@@ -5,10 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
+from curl_cffi.requests import AsyncSession
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers import selector
-from homeassistant.helpers.httpx_client import get_async_client
 from slugify import slugify
 
 from fiftyfive import Api
@@ -114,9 +114,6 @@ class FiftyfiveFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def _test_credentials(self, username: str, password: str) -> bool:
         """Validate credentials."""
-        client = Api(
-            client=get_async_client(self.hass),
-            email=username,
-            password=password,
-        )
-        return await client.login()
+        async with AsyncSession() as session:
+            client = Api(session=session, email=username, password=password)
+            return await client.login()

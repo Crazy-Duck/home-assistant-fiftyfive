@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from curl_cffi.requests import AsyncSession
 from homeassistant.const import CONF_COUNTRY, CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.httpx_client import get_async_client
 from homeassistant.loader import async_get_loaded_integration
 
 from .api import FiftyfiveApiClient
@@ -99,13 +99,15 @@ async def async_setup_entry(
 
     entry.runtime_data = FiftyfiveData(
         client=FiftyfiveApiClient(
-            client=get_async_client(hass),
+            session=AsyncSession(),
             username=entry.data[CONF_USERNAME],
             password=entry.data[CONF_PASSWORD],
         ),
         integration=async_get_loaded_integration(hass, entry.domain),
         coordinator=coordinator,
     )
+
+    await entry.runtime_data.client.async_register_application()
 
     await coordinator.async_config_entry_first_refresh()
 
@@ -129,7 +131,10 @@ async def async_unload_entry(
     entry: FiftyfiveConfigEntry,
 ) -> bool:
     """Handle removal of an entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.client.async_close()
+    return unloaded
 
 
 async def async_reload_entry(

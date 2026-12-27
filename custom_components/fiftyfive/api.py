@@ -12,7 +12,7 @@ from fiftyfive import (
 )
 
 if TYPE_CHECKING:
-    from httpx import AsyncClient
+    from curl_cffi.requests import AsyncSession
 
 
 class FiftyfiveApiClientError(Exception):
@@ -23,6 +23,12 @@ class FiftyfiveApiClientCommunicationError(
     FiftyfiveApiClientError,
 ):
     """Exception to indicate a communication error."""
+
+
+class FiftyfiveApiClientRegistrationError(
+    FiftyfiveApiClientError,
+):
+    """Exception to indicate a registration error."""
 
 
 class FiftyfiveApiClientAuthenticationError(
@@ -44,14 +50,32 @@ class FiftyfiveApiClient:
         self,
         username: str,
         password: str,
-        client: AsyncClient,
+        session: AsyncSession,
     ) -> None:
         """Initialize API Client."""
         self._api = Api(
-            client=client,
+            session=session,
             email=username,
             password=password,
         )
+
+    async def async_register_application(self) -> bool:
+        """Register this Home Assistant installation with 50five."""
+        op = Operation(schema.Mutation)
+        op.register_application(
+            uid=self._api.plugz_application_id,
+            device_type="ANDROID",
+            device_model_name="Home Assistant",
+            app_version="2.0.0",
+        )
+        data = await self._api.make_request(op)
+        if data.get("errors"):
+            raise FiftyfiveApiClientRegistrationError
+        return (op + data).register_application
+
+    async def async_close(self) -> None:
+        """Close the API session."""
+        await self._api.endpoint.session.close()
 
     async def async_get_data(self) -> list[schema.ChargeStation]:
         """Get data from the API."""
