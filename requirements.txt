@@ -1,6 +1,6 @@
 colorlog==6.12.0
 homeassistant==2026.11.0
-fiftyfive==2.0.0
+fiftyfive==2.0.1
 pip==26.3.1
 pre-commit==4.7.0
 python-slugify==9.1.3
